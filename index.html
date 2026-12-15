@@ -192,6 +192,14 @@ body[data-step="pick"] #formPanel{display:none}
 .stepper button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);color:var(--red);font-size:24px;line-height:1;display:grid;place-items:center}
 .stepper output{font-family:var(--serif);font-size:38px;color:var(--red);min-width:46px;text-align:center}
 .sheet .cancel{display:block;margin:14px auto 0;color:var(--soft);font-size:14px;padding:6px 12px}
+.home-staff{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);z-index:2;font-size:12px;color:rgba(255,243,214,.75);background:rgba(90,8,16,.35);padding:5px 14px;border-radius:999px;white-space:nowrap;letter-spacing:.05em}
+.sheet .ok{text-align:center;padding:6px 0 4px}
+.sheet .ok .ck{width:58px;height:58px;border-radius:50%;background:#E9F6EC;color:#1E8E45;font-size:32px;display:grid;place-items:center;margin:0 auto 12px}
+.sheet .ok h3{margin-bottom:6px}
+.sheet .ok .big{font-family:var(--serif);color:var(--red);font-size:17px;margin:2px 0 4px}
+.sheet .ok .sm{font-size:13px;color:var(--soft);margin:0 0 18px}
+.sheet .ok .sm b{color:var(--red)}
+.sheet .btn.ghost2{background:transparent;color:var(--red);border:1.5px solid #E3C996;box-shadow:none;font-size:15px;padding:11px;font-weight:500;margin-top:10px}
 
 /* toast, loader, confetti, demo */
 .toast{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(40,6,12,.92);color:#FFF3D6;padding:11px 20px;border-radius:999px;font-size:14px;z-index:50;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
@@ -340,7 +348,7 @@ body[data-step="pick"] #formPanel{display:none}
         </div>
 
         <div class="h-gap"></div>
-        <div class="h-bot"><img src="assets/home-bottom.webp" width="1024" height="324" alt=""></div>
+        <div class="h-bot"><img src="assets/home-bottom.webp" width="1024" height="324" alt=""><button type="button" class="home-staff" id="homeStaff">工作人員專用 ⚙</button></div>
       </div>
     </section>
 
@@ -412,13 +420,22 @@ body[data-step="pick"] #formPanel{display:none}
 <div class="overlay" id="staff" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="dim" id="sDim"></div>
   <form class="sheet" id="staffForm" novalidate>
-    <h3 id="sTitle">工作人員・加抽次數</h3>
-    <p>客人消費滿額後，由顧問輸入員工密碼，幫 <b id="sName"></b> 增加抽獎次數</p>
-    <div class="field"><label for="sPwd">員工密碼</label><input id="sPwd" type="password" autocomplete="off" inputmode="text"></div>
-    <div class="stepper"><button type="button" id="sMinus" aria-label="減少">−</button><output id="sCount">1</output><button type="button" id="sPlus" aria-label="增加">＋</button></div>
-    <div class="err" id="sErr"></div>
-    <button class="btn red" type="submit" id="sOk">確認加 1 次</button>
-    <button class="cancel" type="button" id="sCancel">取消</button>
+    <div id="sMain">
+      <h3 id="sTitle">工作人員・加抽次數</h3>
+      <p id="sDesc"></p>
+      <div class="field" id="sPhoneF"><label for="sPhone">客人手機號碼</label><input id="sPhone" type="tel" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="09xx-xxx-xxx"></div>
+      <div class="field"><label for="sPwd">員工密碼</label><input id="sPwd" type="password" autocomplete="off" inputmode="text"></div>
+      <div class="stepper"><button type="button" id="sMinus" aria-label="減少">−</button><output id="sCount">1</output><button type="button" id="sPlus" aria-label="增加">＋</button></div>
+      <div class="err" id="sErr"></div>
+      <button class="btn red" type="submit" id="sOk">確認加 1 次</button>
+      <button class="cancel" type="button" id="sCancel">取消</button>
+    </div>
+    <div id="sDone" class="hidden">
+      <div class="ok"><div class="ck">✓</div><h3 id="dTitle">已幫客人加次數</h3><div class="big" id="dWho"></div><div class="sm" id="dRemain"></div></div>
+      <button class="btn red" type="button" id="dPlay">讓客人馬上抽紅包 →</button>
+      <button class="btn ghost2" type="button" id="dMore">繼續幫下一位客人加</button>
+      <button class="cancel" type="button" id="dDone">完成</button>
+    </div>
   </form>
 </div>
 
@@ -497,10 +514,10 @@ function demoApi(action, d) {
     return sleep(300).then(() => ({ok:true, record:out, remaining:g.total - g.used}));
   }
   if (action === 'add') {
-    if (!g) return Promise.reject(new Error('找不到這位客人'));
     if (String(d.password) !== DEMO_PASSWORD) return Promise.reject(new Error('員工密碼錯誤'));
+    if (!g) return Promise.reject(new Error('這支電話還沒參加過活動，請客人先在首頁填資料登入'));
     g.total += d.count; save();
-    return sleep(300).then(() => ({ok:true, remaining:g.total - g.used}));
+    return sleep(300).then(() => ({ok:true, name:g.name, remaining:g.total - g.used}));
   }
   return Promise.reject(new Error('未知的操作'));
 }
@@ -626,10 +643,8 @@ function resetAll() {
 }
 
 /* ---------- events ---------- */
-$('#phone').addEventListener('input', e => {
-  const d = normPhone(e.target.value).slice(0, 10);
-  e.target.value = d.length > 7 ? `${d.slice(0,4)}-${d.slice(4,7)}-${d.slice(7)}` : d.length > 4 ? `${d.slice(0,4)}-${d.slice(4)}` : d;
-});
+const fmtPhone = v => { const d = normPhone(v).slice(0, 10); return d.length > 7 ? `${d.slice(0,4)}-${d.slice(4,7)}-${d.slice(7)}` : d.length > 4 ? `${d.slice(0,4)}-${d.slice(4)}` : d; };
+['#phone', '#sPhone'].forEach(id => $(id).addEventListener('input', e => { e.target.value = fmtPhone(e.target.value); }));
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('#name').value.trim(), phone = normPhone($('#phone').value), err = $('#loginErr');
@@ -767,27 +782,67 @@ $('#shSave').onclick = async () => {
   toast('圖片已下載，可在相簿或「下載」資料夾找到');
 };
 
-/* staff */
-let sCount = 1;
+/* staff：mode 'guest' = 從「我的獎項」幫目前客人加；'home' = 首頁輸入客人手機加 */
+let sCount = 1, sMode = 'guest', sLast = null;
 const setCount = n => { sCount = Math.max(1, Math.min(10, n)); $('#sCount').textContent = sCount; $('#sOk').textContent = `確認加 ${sCount} 次`; };
-$('#hStaff').onclick = () => { $('#sName').textContent = S.name; $('#sPwd').value = ''; $('#sErr').textContent = ''; setCount(1); show('#staff'); setTimeout(() => $('#sPwd').focus(), 300); };
+function staffForm(keepPwd) {
+  const home = sMode === 'home';
+  $('#sMain').classList.remove('hidden'); $('#sDone').classList.add('hidden');
+  $('#sPhoneF').classList.toggle('hidden', !home);
+  $('#sTitle').textContent = home ? '工作人員・幫客人加抽次數' : '工作人員・加抽次數';
+  $('#sDesc').innerHTML = home ? '客人消費滿額後，輸入<b>客人的手機號碼</b>和員工密碼即可加次數'
+    : `客人消費滿額後，由顧問輸入員工密碼，幫 <b>${esc(S.name)}</b> 增加抽獎次數`;
+  $('#sPhone').value = home && S.phone && !keepPwd ? fmtPhone(S.phone) : '';
+  if (!keepPwd) $('#sPwd').value = '';
+  $('#sErr').textContent = ''; setCount(1);
+  setTimeout(() => (home && !$('#sPhone').value ? $('#sPhone') : $('#sPwd')).focus(), 300);
+}
+function openStaff(mode) { sMode = mode; staffForm(false); show('#staff'); }
+$('#hStaff').onclick = () => openStaff('guest');
+$('#homeStaff').onclick = () => openStaff('home');
 $('#sMinus').onclick = () => setCount(sCount - 1);
 $('#sPlus').onclick = () => setCount(sCount + 1);
 $('#sCancel').onclick = $('#sDim').onclick = () => show('#staff', false);
 $('#staffForm').addEventListener('submit', async e => {
   e.preventDefault();
+  const home = sMode === 'home', err = $('#sErr');
+  const phone = home ? normPhone($('#sPhone').value) : S.phone;
   const pwd = $('#sPwd').value.trim();
-  if (!pwd) return $('#sErr').textContent = '請輸入員工密碼';
-  const btn = $('#sOk'); loading(btn, true);
+  if (home && !/^09\d{8}$/.test(phone)) return err.textContent = '請輸入正確的客人手機號碼（09 開頭共 10 碼）';
+  if (!pwd) return err.textContent = '請輸入員工密碼';
+  err.textContent = '';
+  const btn = $('#sOk'), n = sCount; loading(btn, true);
   try {
-    const r = await api('add', {phone:S.phone, count:sCount, password:pwd});
-    S.remaining = r.remaining;
-    show('#staff', false);
-    toast(`已幫 ${S.name} 加 ${sCount} 次抽獎機會`);
-    updateWelcome(); refreshPick(); showHistory();
-  } catch (x) { $('#sErr').textContent = x.message; }
+    const r = await api('add', {phone, count:n, password:pwd});
+    if (phone === S.phone) { S.remaining = r.remaining; updateWelcome(); refreshPick(); }
+    if (!home) {
+      show('#staff', false);
+      toast(`已幫 ${S.name} 加 ${n} 次抽獎機會`);
+      showHistory();
+      return;
+    }
+    sLast = {phone, name:r.name || ''};
+    $('#dTitle').textContent = `已幫客人加 ${n} 次`;
+    $('#dWho').textContent = `${sLast.name ? sLast.name + '　' : ''}${maskPhone(phone)}`;
+    $('#dRemain').innerHTML = `目前可抽 <b>${r.remaining}</b> 次・已記錄到試算表「加次紀錄」`;
+    $('#sMain').classList.add('hidden'); $('#sDone').classList.remove('hidden');
+  } catch (x) { err.textContent = x.message; }
   finally { loading(btn, false, `確認加 ${sCount} 次`); }
 });
+$('#dPlay').onclick = async () => {
+  if (!sLast) return;
+  const btn = $('#dPlay'); loading(btn, true);
+  try {
+    const r = await api('login', {name:sLast.name || '客人', phone:sLast.phone});
+    ['#staff','#result','#history','#share'].forEach(id => show(id, false));
+    Object.assign(S, {name:r.name || sLast.name, phone:sLast.phone, remaining:r.remaining, history:r.history || [], ended:!!r.ended, busy:false});
+    $('#sPwd').value = '';
+    afterLogin();
+  } catch (x) { toast(x.message); }
+  finally { loading(btn, false, '讓客人馬上抽紅包 →'); }
+};
+$('#dMore').onclick = () => staffForm(true);
+$('#dDone').onclick = () => { $('#sPwd').value = ''; show('#staff', false); if (S.phone) resetAll(); };
 
 /* 平板：閒置 2 分鐘自動回到首頁給下一位 */
 let idleT;

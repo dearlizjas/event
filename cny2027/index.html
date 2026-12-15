@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>春日好運刮刮樂</title>
+<meta name="claude:search" content="新春羊年主題的手機刮刮樂小遊戲。紅色卡片上有三隻毛茸茸的羊羊，用手指刮開，一隻是獎項、兩隻是祝福小語，奶油色底配白色花枝與 HAPPY NEW YEAR 標題。刮完顯示序號與時間，並有風格策劃師確認兌換按鈕與已兌換印章。類似刮刮卡、抽獎卡、年節活動頁。">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  溫柔、可愛、年節喜氣，像一張手繪的新年賀卡
+   IDEA   賀卡上的三隻羊羊，羊毛就是刮刮層
+   PICTURE 紅色卡片裡的羊羊雲朵，白花枝與奶茶色山丘框住
+   COLOUR 奶油底、正紅、奶茶棕、羊毛白
+   TYPE   Playfair Display（英文標題）+ Noto Serif TC / Noto Sans TC */
+:root{color-scheme:light;--bg:#FBF1E6;--red:#B92B30;--red-d:#9A1F25;--cream:#FCF4E8;--wool:#FBF2E5;--brown:#6B4A36;--brown-l:#A0806A;--ink:#4A3226;--muted:#8F7563}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{background:#F1E3D3}
+body{font-family:"Noto Sans TC",sans-serif;color:var(--ink);min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.page{position:relative;max-width:430px;min-height:100vh;margin:0 auto;overflow:hidden;padding-bottom:150px;background:var(--bg)}
+.deco{position:absolute;pointer-events:none}
+header{position:relative;z-index:2}
+header svg{display:block;width:100%;height:auto}
+.subt{font-family:"Noto Serif TC",serif;font-weight:700;font-size:18px;letter-spacing:.32em;color:var(--brown);display:flex;align-items:center;justify-content:center;gap:12px;margin-top:-4px;padding-left:.32em}
+.subt::before,.subt::after{content:"";width:22px;height:1.5px;background:var(--brown)}
+main{position:relative;z-index:2;padding:16px 16px 0;text-align:center}
+
+.card{margin:0 auto;width:350px;max-width:100%;border-radius:26px;padding:8px;background:var(--red);box-shadow:0 14px 28px -14px rgba(120,20,25,.5)}
+.card-in{border:1.5px dashed rgba(252,236,220,.75);border-radius:20px;padding:12px 6px 14px;position:relative}
+.card-title{color:var(--cream);font-family:"Noto Serif TC",serif;font-weight:700;font-size:20px;letter-spacing:.4em;display:flex;align-items:center;justify-content:center;gap:10px;padding-left:.4em}
+.card-title svg{width:20px;height:20px}
+.zwrap{position:relative;margin:6px auto 0}
+.zone{position:absolute;left:0;top:0;width:306px;height:306px;transform-origin:0 0}
+.sh{position:absolute}
+.sh canvas{position:absolute;inset:0;width:100%;height:100%}
+.sh canvas.foil{touch-action:none;cursor:grab;transition:opacity .6s ease}
+.sh canvas.foil.gone{opacity:0;pointer-events:none}
+.txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 18px}
+.tag{font-family:"Noto Serif TC",serif;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--brown);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.tag svg{width:13px;height:11px}
+.bless{font-family:"Noto Serif TC",serif;font-weight:900;font-size:23px;color:var(--red);letter-spacing:.1em;line-height:1.25;margin-top:2px;padding-left:.1em;white-space:nowrap}
+.pname{font-family:"Noto Serif TC",serif;font-weight:900;font-size:17px;color:var(--red);line-height:1.25;margin-top:3px;white-space:nowrap}
+.psub{font-size:11.5px;color:var(--brown);font-weight:700;margin-top:2px}
+.bow{width:76px;height:12px;margin-top:4px}
+.rays{position:absolute;pointer-events:none;overflow:visible;animation:rays .5s ease-out}
+@keyframes rays{from{opacity:0;transform:scale(.8)}}
+.stamp{position:absolute;right:2%;top:4%;z-index:6;width:58px;height:58px;border:2.5px solid #C8323C;border-radius:50%;background:rgba(255,250,244,.5);color:#C8323C;font-family:"Noto Serif TC",serif;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;transform:rotate(-16deg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),inset 0 0 0 4.5px #C8323C;animation:stampIn .45s ease-out}
+@keyframes stampIn{from{transform:rotate(-16deg) scale(2.2);opacity:0}}
+.card-foot{color:var(--cream);font-size:12.5px;margin-top:6px;letter-spacing:.1em}
+
+.info{margin:16px auto 0;width:350px;max-width:100%}
+.status{font-size:14px;color:var(--muted);letter-spacing:.04em;min-height:1.6em}
+.status.hot{color:var(--red);font-weight:700}
+.dots{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--brown-l);transition:background .3s}
+.dots i.on{background:var(--red);border-color:var(--red)}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.ticket{margin-top:10px;background:#fff;border-radius:16px;border:1px solid #EEDCC8;padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;text-align:left;animation:up .5s ease-out}
+.ticket .full{grid-column:1/-1;border-bottom:1px dashed #EEDCC8;padding-bottom:6px}
+.k{font-size:11px;color:var(--muted);letter-spacing:.1em}
+.v{font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.full .v{font-family:"Noto Serif TC",serif;color:var(--red);font-size:16px;white-space:normal}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+.btn{display:block;width:100%;margin-top:10px;border:0;border-radius:16px;padding:12px;min-height:56px;font:700 16px "Noto Sans TC",sans-serif;letter-spacing:.2em;color:#fff;background:var(--red);box-shadow:0 8px 18px -8px rgba(120,20,25,.7);cursor:pointer}
+.btn small{display:block;font-size:11px;font-weight:400;letter-spacing:.06em;opacity:.88;margin-top:2px}
+.btn:focus-visible,.tb button:focus-visible,.dlg button:focus-visible{outline:3px solid var(--brown-l);outline-offset:2px}
+.done{margin-top:10px;border-radius:14px;padding:13px;font-size:14px;color:var(--muted);background:#F2E6D8}
+.done b{color:var(--ink)}
+
+[hidden]{display:none!important}
+.btn.line{background:#06C755;box-shadow:0 8px 18px -8px rgba(6,120,60,.6);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;text-decoration:none;letter-spacing:.12em}
+.btn.line svg{width:24px;height:24px}
+.btn.line small{flex-basis:100%;margin-top:0}
+.staff{margin-top:14px;border:0;background:none;color:var(--muted);font:500 13px "Noto Sans TC",sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:55;background:rgba(50,25,15,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.sh-box{background:var(--cream);width:100%;max-width:430px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px 22px;text-align:center;animation:up .35s ease-out}
+.sh-box h3{font-family:"Noto Serif TC",serif;color:var(--red);font-size:20px;letter-spacing:.1em}
+.sh-box img{display:block;margin:12px auto 0;width:min(72%,300px);aspect-ratio:3/4;border-radius:14px;box-shadow:0 10px 24px -10px rgba(80,30,20,.5);background:#F2E6D8;-webkit-touch-callout:default;user-select:auto}
+.steps{text-align:left;margin:14px 4px 4px 22px;font-size:14px;line-height:1.6;color:var(--ink)}
+.steps li{margin:4px 0}.steps b{color:var(--red)}
+.tip{font-size:12.5px;color:var(--muted);margin-top:8px}
+.tlink{border:0;background:none;color:var(--red);font:700 12.5px "Noto Sans TC",sans-serif;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;cursor:pointer}
+a.btn.line{-webkit-touch-callout:none}
+.zoom{position:fixed;inset:0;z-index:70;background:#FBF1E6;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.zoom.show{display:flex}
+.zoom img{max-width:100%;max-height:calc(100vh - 60px);border-radius:10px;-webkit-touch-callout:default}
+.zoom p{font-size:12.5px;color:var(--muted);margin-top:10px}
+.row2{display:flex;gap:10px;margin-top:10px}
+.row2 button{flex:1;min-height:44px;border-radius:12px;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer;border:1px solid #E3CDB6;background:#fff;color:var(--ink)}
+.mask{position:fixed;inset:0;z-index:50;background:rgba(50,25,15,.5);display:none;align-items:center;justify-content:center;padding:20px}
+.mask.show{display:flex}
+.dlg{background:var(--cream);border-radius:22px;padding:22px 20px 18px;width:300px;max-width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.dlg h3{font-family:"Noto Serif TC",serif;color:var(--red);font-size:20px;letter-spacing:.1em}
+.dlg p{font-size:14px;color:var(--muted);margin:8px 0 16px;line-height:1.6}
+.dlg p b{color:var(--ink)}
+.dlg .row{display:flex;gap:10px}
+.dlg button{flex:1;min-height:46px;border-radius:12px;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer;border:1px solid #E3CDB6;background:#fff;color:var(--ink)}
+.dlg button.ok{background:var(--red);border-color:var(--red);color:#fff}
+
+.tb{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;background:rgba(74,50,38,.92);color:#FBE9D8;border-radius:99px;padding:6px 6px 6px 16px;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,.25);white-space:nowrap}
+.tb button{border:0;border-radius:99px;background:#F4DDB8;color:var(--red-d);font:700 13px "Noto Sans TC",sans-serif;padding:0 14px;min-height:36px;cursor:pointer}
+
+.fall{position:fixed;top:0;left:0;z-index:30;pointer-events:none;width:11px;height:11px;border-radius:50%;animation:fall var(--d) ease-in forwards}
+@keyframes fall{0%{transform:translate(var(--x0),var(--y0)) rotate(0);opacity:1}100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.fall{display:none}.rays,.stamp,.ticket{animation:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="wb" viewBox="-20 -20 40 40"><g fill="#FFFDF8" stroke="#E9DCCB" stroke-width=".9"><circle cx="0" cy="-9" r="8.4"/><circle cx="8.6" cy="-2.8" r="8.4"/><circle cx="5.3" cy="7.3" r="8.4"/><circle cx="-5.3" cy="7.3" r="8.4"/><circle cx="-8.6" cy="-2.8" r="8.4"/></g><circle r="4.2" fill="#F3B451"/><g fill="#E39A3B"><circle cx="0" cy="-6.5" r="1.1"/><circle cx="6" cy="-2" r="1.1"/><circle cx="3.8" cy="5.3" r="1.1"/><circle cx="-3.8" cy="5.3" r="1.1"/><circle cx="-6" cy="-2" r="1.1"/></g></symbol>
+  <symbol id="leaf" viewBox="-10 -4 20 8"><path d="M-10 0 Q0 -6 10 0 Q0 6 -10 0Z" fill="#A5B78B"/><path d="M-8 0 L8 0" stroke="#8A9D70" stroke-width=".6"/></symbol>
+  <symbol id="bud" viewBox="-6 -8 12 14"><path d="M0 -7 C5 -4 5 3 0 5 C-5 3 -5 -4 0 -7Z" fill="#FFFAF2" stroke="#E5D6C2" stroke-width=".8"/><path d="M-3 4 Q0 7 3 4" fill="#A5B78B"/></symbol>
+  <symbol id="rf" viewBox="-20 -20 40 40"><g fill="#FCF4E8"><circle cx="0" cy="-9" r="8.4"/><circle cx="8.6" cy="-2.8" r="8.4"/><circle cx="5.3" cy="7.3" r="8.4"/><circle cx="-5.3" cy="7.3" r="8.4"/><circle cx="-8.6" cy="-2.8" r="8.4"/></g><circle r="4.4" fill="#E2484E"/><circle r="2" fill="#F3B451"/></symbol>
+</defs></svg>
+
+<!-- 角落花枝 -->
+<svg class="deco" style="top:0;left:0;width:104px;height:118px" viewBox="0 0 150 170" aria-hidden="true">
+  <path d="M-6 150 C 20 120, 40 80, 92 40 M40 92 C 30 70, 34 50, 44 34 M70 58 C 86 56, 100 48, 112 30" fill="none" stroke="#8C6A4E" stroke-width="3" stroke-linecap="round"/>
+  <use href="#leaf" x="48" y="66" width="34" height="14" transform="rotate(-30 65 73)"/><use href="#leaf" x="14" y="104" width="30" height="12" transform="rotate(40 29 110)"/><use href="#leaf" x="96" y="36" width="30" height="12" transform="rotate(-10 111 42)"/>
+  <use href="#wb" x="22" y="78" width="36" height="36"/><use href="#wb" x="62" y="24" width="38" height="38"/><use href="#wb" x="2" y="112" width="28" height="28"/>
+  <use href="#bud" x="36" y="22" width="14" height="16"/><use href="#bud" x="108" y="18" width="12" height="14"/>
+</svg>
+<svg class="deco" style="top:0;right:0;width:92px;height:106px" viewBox="0 0 130 150" aria-hidden="true">
+  <path d="M136 120 C 110 96, 90 70, 40 40 M88 70 C 100 50, 104 36, 102 20" fill="none" stroke="#8C6A4E" stroke-width="3" stroke-linecap="round"/>
+  <use href="#leaf" x="20" y="22" width="34" height="14" transform="rotate(25 37 29)"/><use href="#leaf" x="96" y="96" width="30" height="12" transform="rotate(-40 111 102)"/><use href="#leaf" x="56" y="58" width="28" height="11" transform="rotate(-150 70 63)"/>
+  <use href="#wb" x="66" y="28" width="40" height="40"/><use href="#wb" x="96" y="70" width="30" height="30"/><use href="#bud" x="94" y="8" width="13" height="15"/>
+</svg>
+
+<header>
+  <svg viewBox="0 0 390 196" aria-label="2027 新春限定 HAPPY NEW YEAR">
+    <defs>
+      <path id="a1" d="M118,64 Q195,42 272,64"/>
+      <path id="a2" d="M90,122 Q195,94 300,122"/>
+      <path id="a3" d="M58,178 Q195,146 332,178"/>
+    </defs>
+    <text font-family="Noto Serif TC, serif" font-weight="700" font-size="18" fill="#6B4A36" letter-spacing="3" text-anchor="middle"><textPath href="#a1" startOffset="50%">2027 新春限定</textPath></text>
+    <text font-family="Playfair Display, serif" font-weight="900" font-size="46" fill="#B92B30" letter-spacing="3" text-anchor="middle"><textPath href="#a2" startOffset="50%">HAPPY</textPath></text>
+    <text font-family="Playfair Display, serif" font-weight="900" font-size="47" fill="#B92B30" letter-spacing="2" text-anchor="middle"><textPath href="#a3" startOffset="50%">NEW YEAR</textPath></text>
+    <g stroke="#8C6A4E" stroke-width="3.5" stroke-linecap="round"><path d="M26 136 L38 148"/><path d="M18 160 L34 164"/><path d="M364 136 L352 148"/><path d="M372 160 L356 164"/></g>
+  </svg>
+  <div class="subt">春日好運　刮刮樂</div>
+</header>
+
+<main>
+  <div class="card"><div class="card-in">
+    <div class="card-title"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#rf"/></svg>喜氣羊羊<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#rf"/></svg></div>
+    <div class="zwrap" id="zwrap"><div class="zone" id="zone"></div></div>
+    <div class="card-foot">每次限刮一次，刮開後請把結果傳給風格策劃師</div>
+  </div></div>
+  <div class="info" id="info"></div>
+</main>
+
+<!-- 底部山丘與花枝 -->
+<svg class="deco" style="bottom:0;left:0;width:100%;height:140px" viewBox="0 0 390 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M0 80 C 60 50, 120 60, 190 96 C 250 124, 320 120, 390 132 L390 140 L0 140Z" fill="#F2E2CE"/>
+  <path d="M0 108 C 70 84, 150 100, 230 128 L 240 140 L0 140Z" fill="#ECD8C0"/>
+  <path d="M400 70 C 360 80, 330 104, 300 140 M350 88 C 340 70, 326 60, 312 56" fill="none" stroke="#8C6A4E" stroke-width="3" stroke-linecap="round"/>
+  <use href="#leaf" x="296" y="48" width="30" height="12" transform="rotate(20 311 54)"/><use href="#leaf" x="356" y="96" width="32" height="13" transform="rotate(-30 372 102)"/><use href="#leaf" x="318" y="108" width="28" height="11" transform="rotate(40 332 113)"/>
+  <use href="#wb" x="330" y="50" width="42" height="42"/><use href="#wb" x="296" y="80" width="30" height="30"/>
+</svg>
+</div>
+
+<div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="dlg">
+    <h3 id="dlgT">確認兌換？</h3>
+    <p>請風格策劃師確認獎項：<br><b id="dlgP"></b><br>按下後將標記為已兌換，無法復原。</p>
+    <div class="row"><button id="no">取消</button><button class="ok" id="yes">確認兌換</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sh-box">
+    <h3 id="shT">傳給風格策劃師</h3>
+    <img id="shImg" alt="">
+    <p class="tip" id="shTip">長按圖片儲存，再開啟 LINE 傳給你的風格策劃師</p>
+    <button class="btn line" id="shShare" hidden>分享圖片到 LINE</button>
+    <a class="btn line" id="shLine" href="https://line.me/R/nv/chat" target="_blank" rel="noopener">開啟 LINE</a>
+    <button class="staff" id="shClose">關閉</button>
+  </div>
+</div>
+
+<div class="zoom" id="zoom"><img id="zImg" alt="刮刮樂中獎結果圖"><p>截圖或長按儲存 · 點一下關閉</p></div>
+
+
+<script>
+{
+// ===== 設定區（正式版可修改） =====
+const PRIZES = [ // w = 權重（%）
+  {m:'精修檔案', s:'加贈 3 組', w:35},
+  {m:'四宮格相框', s:'三色任選一', w:25},
+  {m:'北歐客製<br>三格相框', s:'贈 乙份', w:20},
+  {m:'The Only 相框', s:'贈 乙份', w:12},
+  {m:'Classic<br>古典桃木相框', s:'贈 乙份', w:8},
+];
+const BLESS = ['萬事順利','心想事成','花開富貴','歲歲平安','好運連連','福氣滿滿','喜氣洋洋','笑口常開'];
+const KEY = 'cny2027-sheep-v1';
+const REVEAL_AT = 0.5;
+// =================================
+
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+const SH = [ // 0 捲角羊 1 粉紅羊 2 棕色羊
+  {kind:0, x:-2,  y:0,   size:152},
+  {kind:1, x:156, y:0,   size:152},
+  {kind:2, x:62,  y:124, size:182},
+];
+const $ = id => document.getElementById(id);
+const plain = h => h.replace(/<br>/g,' ');
+const pad = n => String(n).padStart(2,'0');
+const fmt = t => {const d=new Date(t);return `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const LINEICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-5.9C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/><path fill="#06C755" d="M6.3 13.6V8.8h1v3.9h2v.9zm3.6 0V8.8h1v4.8zm1.9 0V8.8h.9l2 2.9V8.8h.9v4.8h-.9l-2-2.9v2.9zm4.6 0V8.8h3v.9h-2v1h2v.9h-2v1h2v.9z"/></svg>';
+const CROWN = '<svg viewBox="0 0 13 11" aria-hidden="true"><path d="M1 3 L3.5 6 L6.5 1 L9.5 6 L12 3 L11 10 L2 10Z" fill="#6B4A36"/></svg>';
+const BOW = '<svg class="bow" viewBox="0 0 76 12" aria-hidden="true"><g stroke="#C73A3F" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M2 6 H28 M48 6 H74"/><path d="M38 6 C32 0 27 2 28 6 C27 10 32 12 38 6Z"/><path d="M38 6 C44 0 49 2 48 6 C49 10 44 12 38 6Z"/><path d="M38 6 L34 11 M38 6 L42 11"/></g><circle cx="38" cy="6" r="1.6" fill="#C73A3F"/></svg>';
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function fresh(){
+  const tot = PRIZES.reduce((a,p)=>a+p.w,0); let r = Math.random()*tot, prize = 0;
+  for(let i=0;i<PRIZES.length;i++){ if((r-=PRIZES[i].w) < 0){prize=i;break;} }
+  const b = BLESS.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,2);
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code=''; for(let i=0;i<4;i++) code += A[Math.floor(Math.random()*A.length)];
+  return {prize, pos:Math.floor(Math.random()*3), bless:b, opened:[0,0,0], serial:`CNY-${code}-${pad(Math.floor(Math.random()*100))}`, openedAt:null, redeemedAt:null};
+}
+let st = load(); if(!st || !st.serial) { st = fresh(); save(); }
+
+// 羊毛雲朵外形
+function cloud(ctx,cx,cy,r){
+  const rr=r/1.04, n=11; ctx.beginPath();
+  for(let k=0;k<n;k++){const t=k*2*Math.PI/n-Math.PI/2,px=cx+Math.cos(t)*rr*.8,py=cy+Math.sin(t)*rr*.8;ctx.moveTo(px+rr*.25,py);ctx.arc(px,py,rr*.25,0,Math.PI*2);}
+  ctx.moveTo(cx+rr*.84,cy);ctx.arc(cx,cy,rr*.84,0,Math.PI*2);
+}
+// 羊臉
+function face(x,kind,cx,cy,s,wool){
+  x.save();x.lineCap='round';x.lineJoin='round';
+  if(kind===0){ // 捲角
+    x.strokeStyle='#D9C2A7';x.lineWidth=s*.045;
+    [-1,1].forEach(sd=>{x.beginPath();const ox=cx+sd*s*.5,oy=cy-s*.06;
+      for(let t=0;t<=Math.PI*3.4;t+=.08){const rad=s*.2*(1-t/(Math.PI*4)),a=sd>0?-t+Math.PI:t;const px=ox+Math.cos(a)*rad,py=oy+Math.sin(a)*rad;t?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();});
+  }
+  if(kind===1||kind===2){
+    x.fillStyle=kind===1?'#F4BEC2':'#A06E50';
+    [-1,1].forEach(sd=>{x.beginPath();x.ellipse(cx+sd*s*.4,cy-s*.1,s*.21,s*.085,sd*(kind===1?-.38:-.2),0,Math.PI*2);x.fill();});
+    if(kind===1){x.fillStyle='#F9D6D8';[-1,1].forEach(sd=>{x.beginPath();x.ellipse(cx+sd*s*.42,cy-s*.1,s*.12,s*.04,sd*-.38,0,Math.PI*2);x.fill();});}
+  }
+  x.fillStyle=['#D9C6B2','#F2B6B4','#9C6849'][kind];
+  x.beginPath();x.ellipse(cx,cy+s*.03,s*.3,s*.27,0,0,Math.PI*2);x.fill();
+  x.fillStyle=wool; for(let k=-2;k<=2;k++){x.beginPath();x.arc(cx+k*s*.12,cy-s*.22+Math.abs(k)*s*.02,s*.1,0,Math.PI*2);x.fill();}
+  const dark=kind===2?'#F3E3D2':'#4A3226'; x.strokeStyle=dark;x.lineWidth=Math.max(1.2,s*.022);
+  if(kind===2){[-1,1].forEach(sd=>{[0,1].forEach(j=>{x.beginPath();x.moveTo(cx+sd*s*.07,cy+j*s*.04);x.lineTo(cx+sd*s*.15,cy+j*s*.04);x.stroke();});});}
+  else{[-1,1].forEach(sd=>{x.beginPath();x.moveTo(cx+sd*s*.06,cy+s*.01);x.quadraticCurveTo(cx+sd*s*.11,cy+s*.035,cx+sd*s*.16,cy+s*.01);x.stroke();});}
+  x.beginPath();x.moveTo(cx-s*.045,cy+s*.11);x.lineTo(cx,cy+s*.145);x.lineTo(cx+s*.045,cy+s*.11);x.moveTo(cx,cy+s*.145);x.lineTo(cx,cy+s*.195);x.stroke();
+  x.restore();
+}
+function mk(size,cls){const c=document.createElement('canvas');c.width=size*DPR;c.height=size*DPR;if(cls)c.className=cls;const x=c.getContext('2d');x.scale(DPR,DPR);return [c,x];}
+const isWin = i => i === st.pos;
+const blessFor = i => BLESS[st.bless[i < st.pos ? i : i-1]];
+
+function drawBase(b,s,r){
+  const z=s.size,c=z/2; b.clearRect(0,0,z,z);
+  b.save();b.shadowColor='rgba(80,10,10,.28)';b.shadowBlur=10;b.shadowOffsetY=3;cloud(b,c,c,r);b.fillStyle='#FFF9F0';b.fill();b.restore();
+  face(b,s.kind,c,c-r*.5,r*.6,'#FFF9F0');
+}
+function drawFoil(x,s,r){
+  const z=s.size,c=z/2;
+  x.save();x.shadowColor='rgba(80,10,10,.3)';x.shadowBlur=10;x.shadowOffsetY=3;cloud(x,c,c,r);x.fillStyle=getWool();x.fill();x.restore();
+  x.save();cloud(x,c,c,r);x.clip();
+  // 羊毛捲紋
+  const g=x.createRadialGradient(c,c,r*.6,c,c,r*1.05);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(170,130,90,.18)');x.fillStyle=g;x.fillRect(0,0,z,z);
+  x.restore();
+  face(x,s.kind,c,c+r*.08,r*1.3,'#FBF2E5');
+}
+function getWool(){return '#FBF2E5'}
+
+const els = [];
+function build(){
+  const zone=$('zone'); zone.innerHTML='';
+  SH.forEach((s,i)=>{
+    const r=s.size/2-6;
+    const el=document.createElement('div');el.className='sh';el.style.cssText=`left:${s.x}px;top:${s.y}px;width:${s.size}px;height:${s.size}px`;
+    const [base,b]=mk(s.size); drawBase(b,s,r); el.appendChild(base);
+    const t=document.createElement('div');t.className='txt';t.style.paddingTop=(r*.5)+'px';
+    if(isWin(i)){const p=PRIZES[st.prize];t.innerHTML=`<div class="tag">${CROWN}限定好禮${CROWN}</div><div class="pname">${p.m}</div><div class="psub">${p.s}</div>`;}
+    else t.innerHTML=`<div class="tag">新春祝福</div><div class="bless">${blessFor(i)}</div>${BOW}`;
+    el.appendChild(t);
+    const o={el,s,i,r};
+    if(!st.opened[i]){const [c,x]=mk(s.size,'foil');drawFoil(x,s,r);el.appendChild(c);o.c=c;o.x=x;bindScratch(o);}
+    else decorate(o,false);
+    zone.appendChild(el); els[i]=o;
+  });
+}
+function decorate(o,anim){
+  if(!isWin(o.i)) return;
+  if(!o.el.querySelector('.rays')){
+    const z=o.s.size, c=z/2, r=o.r, ns='http://www.w3.org/2000/svg', sv=document.createElementNS(ns,'svg');
+    sv.setAttribute('class','rays');sv.setAttribute('viewBox',`0 0 ${z} ${z}`);sv.style.cssText=`left:0;top:0;width:${z}px;height:${z}px;z-index:-1`;
+    let d='';[-150,180,150,-30,0,30].forEach(a=>{const t=a*Math.PI/180;d+=`M${c+Math.cos(t)*r*1.1} ${c+Math.sin(t)*r*1.1}L${c+Math.cos(t)*r*1.24} ${c+Math.sin(t)*r*1.24}`;});
+    sv.innerHTML=`<path d="${d}" stroke="#FCF4E8" stroke-width="3.5" stroke-linecap="round"/>`;
+    if(!anim)sv.style.animation='none';o.el.prepend(sv);
+  }
+  if(st.redeemedAt && !o.el.querySelector('.stamp')){const s=document.createElement('div');s.className='stamp';s.textContent='已兌換';if(!anim)s.style.animation='none';o.el.appendChild(s);}
+}
+
+function bindScratch(o){
+  const {c,x}=o, z=o.s.size; let down=false,last=null,moves=0,total=0;
+  const id=x.getImageData(0,0,c.width,c.height).data; for(let k=3;k<id.length;k+=16) if(id[k]>200) total++;
+  const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*z/r.width,(e.clientY-r.top)*z/r.height]};
+  const scratch=p=>{x.save();x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineJoin='round';x.lineWidth=28;
+    x.beginPath();x.moveTo(...(last||p));x.lineTo(...p);x.stroke();x.beginPath();x.arc(p[0],p[1],14,0,Math.PI*2);x.fill();x.restore();last=p;};
+  const check=()=>{const d=x.getImageData(0,0,c.width,c.height).data;let left=0;for(let k=3;k<d.length;k+=16) if(d[k]>200) left++;
+    if(1-left/total>=REVEAL_AT) reveal(o);};
+  c.addEventListener('pointerdown',e=>{down=true;last=null;c.setPointerCapture(e.pointerId);scratch(pt(e));e.preventDefault();});
+  c.addEventListener('pointermove',e=>{if(!down)return;scratch(pt(e));if(++moves%10===0)check();});
+  const up=()=>{if(!down)return;down=false;last=null;check();};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+}
+
+function setStatus(txt,hot){const s=$('status');if(!s)return;s.textContent=txt;s.classList.toggle('hot',!!hot);}
+function reveal(o){
+  if(st.opened[o.i]) return;
+  st.opened[o.i]=1; if(st.opened.every(Boolean)) st.openedAt=Date.now(); save();
+  o.c.classList.add('gone'); setTimeout(()=>o.c.remove(),700);
+  decorate(o,true); confetti(o.el, isWin(o.i)?30:12);
+  renderInfo();
+  const left=3-st.opened.filter(Boolean).length;
+  if(isWin(o.i)) setStatus(left?`找到好禮了！還有 ${left} 隻羊羊等你刮`:'恭喜中獎！把結果傳給你的風格策劃師吧',true);
+  else setStatus(left?`是祝福！還有 ${left} 隻，繼續刮～`:'恭喜中獎！把結果傳給你的風格策劃師吧',!left);
+}
+
+function confetti(el,n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r=el.getBoundingClientRect(), cols=['#FFFDF8','#F4BEC2','#E2484E','#F3B451','#FCF4E8'];
+  for(let k=0;k<n;k++){const p=document.createElement('span');p.className='fall';
+    const x0=r.left+r.width/2+(Math.random()-.5)*60, y0=r.top+r.height/2+(Math.random()-.5)*40, sz=6+Math.random()*7;
+    p.style.cssText=`width:${sz}px;height:${sz}px;background:${cols[k%5]};box-shadow:0 0 0 1px rgba(200,170,140,.4);--x0:${x0}px;--y0:${y0}px;--x1:${x0+(Math.random()-.5)*240}px;--y1:${y0+160+Math.random()*260}px;--r:${(Math.random()-.5)*720}deg;--d:${1.4+Math.random()*1.2}s`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),2800);}
+}
+
+function renderInfo(){
+  const info=$('info'), n=st.opened.filter(Boolean).length;
+  if(n<3){
+    info.innerHTML=`<p class="status" id="status">三隻羊羊，一隻藏著好禮，刮刮看吧！</p>
+      <div class="dots">${SH.map((_,i)=>`<i class="${st.opened[i]?'on':''}"></i>`).join('')}</div>
+      <p class="note">${n?'三隻都刮開後，即顯示兌換資訊':'用手指在羊羊身上來回刮'}</p>`;
+    if(n) setStatus(`還有 ${3-n} 隻，繼續刮～`);
+    return;
+  }
+  const p=PRIZES[st.prize];
+  info.innerHTML=`<p class="status hot" id="status">${st.redeemedAt?'此獎項已完成兌換，感謝您的支持':'恭喜中獎！把結果傳給你的風格策劃師吧'}</p>
+    <div class="ticket"><div class="full"><div class="k">獎項</div><div class="v">${plain(p.m)}　${p.s}</div></div>
+    <div><div class="k">獎項序號</div><div class="v">${st.serial}</div></div><div><div class="k">刮開時間</div><div class="v">${fmt(st.openedAt||Date.now())}</div></div></div>`+
+    (st.redeemedAt?`<div class="done">✓ 已於 <b>${fmt(st.redeemedAt)}</b> 由風格策劃師兌換完成</div><p class="note">此手機已無法再次刮獎</p>`
+      :`<button class="btn line" id="send">${LINEICON}傳給風格策劃師</button>
+        <p class="note">風格策劃師將以序號核對獎項</p>
+        <button class="staff" id="redeem">風格策劃師專用：確認兌換</button>`);
+  if(st.redeemedAt) $('status').classList.remove('hot');
+  const b=$('redeem'); if(b) b.onclick=()=>{$('dlgP').textContent=`${plain(p.m)} ${p.s}`;$('mask').classList.add('show');$('yes').focus();};
+  const sd=$('send'); if(sd){ sd.onclick=sendClick; prepareShare(); }
+}
+
+// ===== 傳給風格策劃師 =====
+function msgText(){
+  const p=PRIZES[st.prize];
+  return `【春日好運刮刮樂】\n我刮中了：${plain(p.m)} ${p.s}\n獎項序號：${st.serial}\n刮開時間：${fmt(st.openedAt||Date.now())}\n（結果圖附在下一則）`;
+}
+let imgURL=null;
+async function makeImage(){
+  try{await Promise.all(['900 72px "Playfair Display"','900 64px "Noto Serif TC"','700 30px "Noto Serif TC"','500 28px "Noto Sans TC"'].map(f=>document.fonts.load(f)));}catch(e){}
+  const W=900,H=1200,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const p=PRIZES[st.prize], kind=SH[st.pos].kind;
+  x.fillStyle='#FBF1E6';x.fillRect(0,0,W,H);
+  x.fillStyle='#ECD8C0';x.beginPath();x.moveTo(0,1080);x.bezierCurveTo(200,1010,420,1060,620,1150);x.lineTo(620,H);x.lineTo(0,H);x.fill();
+  x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle='#6B4A36';x.font='700 34px "Noto Serif TC",serif';x.fillText('2027 新春限定',W/2,92);
+  x.fillStyle='#B92B30';x.font='900 76px "Playfair Display",serif';x.fillText('HAPPY NEW YEAR',W/2,178);
+  x.fillStyle='#6B4A36';x.font='700 34px "Noto Serif TC",serif';x.fillText('—  春 日 好 運　刮 刮 樂  —',W/2,258);
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();};
+  x.fillStyle='#B92B30';rr(70,312,760,660,52);x.fill();
+  x.save();x.setLineDash([10,8]);x.lineWidth=3;x.strokeStyle='rgba(252,236,220,.75)';rr(88,330,724,624,40);x.stroke();x.restore();
+  x.fillStyle='#FCF4E8';x.font='700 38px "Noto Serif TC",serif';x.fillText('喜 氣 羊 羊',W/2,392);
+  const cx=W/2,cy=670,r=228;
+  x.strokeStyle='#FCF4E8';x.lineWidth=7;x.lineCap='round';
+  [-150,180,150,-30,0,30].forEach(a=>{const t=a*Math.PI/180;x.beginPath();x.moveTo(cx+Math.cos(t)*r*1.1,cy+Math.sin(t)*r*1.1);x.lineTo(cx+Math.cos(t)*r*1.26,cy+Math.sin(t)*r*1.26);x.stroke();});
+  x.save();x.shadowColor='rgba(80,10,10,.3)';x.shadowBlur=20;x.shadowOffsetY=6;cloud(x,cx,cy,r);x.fillStyle='#FFF9F0';x.fill();x.restore();
+  face(x,kind,cx,cy-r*.5,r*.6,'#FFF9F0');
+  const lines=p.m.split('<br>'), fs=lines.length>1?52:62, lh=fs+10, blockH=30+18+lines.length*lh+34;
+  let y=cy+r*.14-blockH/2+15;
+  x.fillStyle='#6B4A36';x.font='700 30px "Noto Serif TC",serif';x.fillText('限 定 好 禮',cx,y);
+  [-1,1].forEach(sd=>{const X=cx+sd*112,Y=y;x.beginPath();x.moveTo(X-14,Y-8);x.lineTo(X-8,Y+1);x.lineTo(X,Y-13);x.lineTo(X+8,Y+1);x.lineTo(X+14,Y-8);x.lineTo(X+12,Y+12);x.lineTo(X-12,Y+12);x.closePath();x.fill();});
+  y+=15+18+lh/2; x.fillStyle='#B92B30';
+  lines.forEach(ln=>{let f=fs;x.font=`900 ${f}px "Noto Serif TC",serif`;while(x.measureText(ln).width>r*1.55&&f>30){f-=2;x.font=`900 ${f}px "Noto Serif TC",serif`;}x.fillText(ln,cx,y);y+=lh;});
+  x.fillStyle='#6B4A36';x.font='700 30px "Noto Sans TC",sans-serif';x.fillText(p.s,cx,y-lh/2+lh/2+12);
+  x.fillStyle='#fff';rr(110,1000,680,120,26);x.fill();x.strokeStyle='#EEDCC8';x.lineWidth=2;x.stroke();
+  x.textAlign='left';x.fillStyle='#8F7563';x.font='500 24px "Noto Sans TC",sans-serif';x.fillText('獎項序號',150,1036);x.fillText('刮開時間',480,1036);
+  x.fillStyle='#4A3226';x.font='700 38px ui-monospace,Menlo,monospace';x.fillText(st.serial,150,1080);x.fillText(fmt(st.openedAt||Date.now()),480,1080);
+  x.textAlign='center';x.fillStyle='#8F7563';x.font='500 24px "Noto Sans TC",sans-serif';x.fillText('請將此圖傳給你的風格策劃師',W/2,1160);
+  return c.toDataURL('image/png');
+}
+// 一鍵分享：放在自己網站（非 iframe）且手機支援分享檔案時，按鈕直接跳出分享選單
+let shareFile=null, shareKey='';
+const canShareHere=()=>window.self===window.top && !!navigator.canShare;
+function toFile(url){const bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);return new File([u8],`刮刮樂-${st.serial}.png`,{type:'image/png'});}
+async function prepareShare(){
+  if(shareKey===st.serial && imgURL) return;
+  shareKey=st.serial; imgURL=await makeImage(); shareFile=toFile(imgURL);
+}
+async function sendClick(){
+  if(shareFile && shareKey===st.serial && canShareHere() && navigator.canShare({files:[shareFile]})){
+    try{await navigator.share({files:[shareFile]});return;}catch(e){if(e.name==='AbortError')return;}
+  }
+  openSheet();
+}
+async function openSheet(){
+  $('sheet').classList.add('show');$('shImg').removeAttribute('src');$('shImg').alt='結果圖產生中…';
+  await prepareShare(); $('shImg').src=imgURL; $('shImg').alt='刮刮樂中獎結果圖';
+  const ok=shareFile && canShareHere() && navigator.canShare({files:[shareFile]});
+  $('shShare').hidden=!ok; $('shLine').hidden=!!ok;
+  $('shTip').textContent=ok?'按下按鈕，選 LINE 傳給你的風格策劃師':'長按圖片儲存，再開啟 LINE 傳給你的風格策劃師';
+  $('shShare').onclick=async()=>{try{await navigator.share({files:[shareFile]});}catch(e){if(e.name!=='AbortError'){$('shShare').hidden=true;$('shLine').hidden=false;$('shTip').textContent='長按圖片儲存，再開啟 LINE 傳給你的風格策劃師';}}};
+}
+$('shImg').addEventListener('click',()=>{if(imgURL){$('zImg').src=imgURL;$('zoom').classList.add('show');}});
+$('zoom').onclick=e=>{if(e.target.id!=='zImg')$('zoom').classList.remove('show');};
+$('shClose').onclick=()=>$('sheet').classList.remove('show');
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').classList.remove('show');});
+$('no').onclick=()=>$('mask').classList.remove('show');
+$('mask').addEventListener('click',e=>{if(e.target.id==='mask')$('mask').classList.remove('show');});
+$('yes').onclick=()=>{st.redeemedAt=Date.now();save();$('mask').classList.remove('show');decorate(els[st.pos],true);renderInfo();};
+if($('reset')) if($('reset')) $('reset').onclick=()=>{st=fresh();save();build();renderInfo();window.scrollTo({top:0,behavior:'smooth'});};
+
+function fit(){const w=$('zwrap').parentElement.clientWidth-12, s=Math.min(1,w/306);$('zone').style.transform=`scale(${s})`;$('zwrap').style.width=306*s+'px';$('zwrap').style.height=306*s+'px';}
+const ro=new ResizeObserver(fit); ro.observe(document.querySelector('.card'));
+
+function start(){ build(); renderInfo(); fit(); }
+(document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]) : Promise.resolve()).then(start);
+}
+</script>
+</body>
+</html>

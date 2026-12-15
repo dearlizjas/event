@@ -241,7 +241,7 @@ function sheet_(name) {
   if (!sh) throw userErr_('試算表尚未初始化，請先執行 setup');
   return sh;
 }
-function normPhone_(v) { return String(v || '').replace(/\D/g, ''); }
+function normPhone_(v) { const d = String(v || '').replace(/\D/g, ''); return /^9\d{8}$/.test(d) ? '0' + d : d; }
 function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy/MM/dd HH:mm'); }
 function userErr_(msg) { const e = new Error(msg); e.userMessage = msg; return e; }
 function json_(obj) {

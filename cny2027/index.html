@@ -187,14 +187,15 @@ a.btn.line{-webkit-touch-callout:none}
 {
 // ===== 設定區（正式版可修改） =====
 const PRIZES = [ // w = 權重（%）
-  {m:'精修檔案', s:'加贈 3 組', w:35},
-  {m:'四宮格相框', s:'三色任選一', w:25},
-  {m:'北歐客製<br>三格相框', s:'贈 乙份', w:20},
-  {m:'The Only 相框', s:'贈 乙份', w:12},
-  {m:'Classic<br>古典桃木相框', s:'贈 乙份', w:8},
+  {m:'精修檔案', s:'加贈 3 組', w:25},
+  {m:'假日拍攝', s:'不加價', w:20},
+  {m:'手機動態', s:'五折優惠', w:20},
+  {m:'指定攝影師<br>或造型師', s:'五折優惠', w:15},
+  {m:'男士西裝', s:'一套', w:12},
+  {m:'免費升等', s:'加價禮服 $3000', w:8},
 ];
 const BLESS = ['萬事順利','心想事成','花開富貴','歲歲平安','好運連連','福氣滿滿','喜氣洋洋','笑口常開'];
-const KEY = 'cny2027-sheep-v1';
+const KEY = 'cny2027-sheep-v2';
 const REVEAL_AT = 0.5;
 // =================================
 
@@ -424,7 +425,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').clas
 $('no').onclick=()=>$('mask').classList.remove('show');
 $('mask').addEventListener('click',e=>{if(e.target.id==='mask')$('mask').classList.remove('show');});
 $('yes').onclick=()=>{st.redeemedAt=Date.now();save();$('mask').classList.remove('show');decorate(els[st.pos],true);renderInfo();};
-if($('reset')) if($('reset')) $('reset').onclick=()=>{st=fresh();save();build();renderInfo();window.scrollTo({top:0,behavior:'smooth'});};
+if($('reset')) if($('reset')) if($('reset')) $('reset').onclick=()=>{st=fresh();save();build();renderInfo();window.scrollTo({top:0,behavior:'smooth'});};
 
 function fit(){const w=$('zwrap').parentElement.clientWidth-12, s=Math.min(1,w/306);$('zone').style.transform=`scale(${s})`;$('zwrap').style.width=306*s+'px';$('zwrap').style.height=306*s+'px';}
 const ro=new ResizeObserver(fit); ro.observe(document.querySelector('.card'));

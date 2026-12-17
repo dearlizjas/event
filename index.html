@@ -37,10 +37,13 @@ body[data-step="pick"] .plum-l{opacity:0}
 /* ===== 首頁（依設計圖） ===== */
 .home{width:100%;max-width:520px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;container-type:inline-size;background:#8E1718}
 .h-top,.h-bot{position:relative;flex:none}
-.h-top img,.h-bot img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+/* 主視覺用背景圖（不是 <img>），手機長按才不會跳出「儲存圖片」 */
+.h-art{display:block;width:100%;background:center/100% 100% no-repeat;pointer-events:none}
+.h-top .h-art{aspect-ratio:1024/495;background-image:url(assets/home-top.webp)}
+.h-bot .h-art{aspect-ratio:1024/324;background-image:url(assets/home-bottom.webp)}
 .h-top{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.h-top img{-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
-.h-bot img{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
+.h-top .h-art{-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+.h-bot .h-art{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
 .brand-hit{position:absolute;left:36%;width:28%;top:9%;height:28%;border-radius:12px}
 .brand-hit:focus-visible{outline:2px solid var(--gold-l)}
 .brand,.brand-hit{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -218,7 +221,7 @@ body[data-step="pick"] #formPanel{display:none}
   body[data-step] .deco{display:none}
   body[data-step] .plum-br{display:block}
   .home{max-width:none;-webkit-mask-image:linear-gradient(90deg,#000 93%,transparent);mask-image:linear-gradient(90deg,#000 93%,transparent)}
-  .h-top img{-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+  .h-top .h-art{-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
   .layout{max-width:1280px;margin:0 auto}
   #formPanel{flex:0 0 min(46vw,500px);padding:0}
   #pickPanel{justify-content:center;padding-right:5%}
@@ -327,7 +330,7 @@ body[data-step="pick"] #formPanel{display:none}
     <section class="panel" id="formPanel">
       <div class="home">
         <div class="h-top">
-          <img src="assets/home-top.webp" width="1024" height="495" alt="">
+          <div class="h-art"></div>
           <button type="button" class="brand-hit" aria-label="Dear Liz 親愛的莉絲・回到首頁" title="回到首頁"></button>
           <h1 class="sr">羊年紅包抽抽樂</h1>
         </div>
@@ -348,7 +351,7 @@ body[data-step="pick"] #formPanel{display:none}
         </div>
 
         <div class="h-gap"></div>
-        <div class="h-bot"><img src="assets/home-bottom.webp" width="1024" height="324" alt=""></div>
+        <div class="h-bot"><div class="h-art"></div></div>
       </div>
     </section>
 
@@ -662,7 +665,7 @@ $('#loginForm').addEventListener('submit', async e => {
 $('#rAgain').onclick = () => { show('#result', false); buildGrid(); document.body.dataset.step = 'pick'; };
 $('#rHistory').onclick = () => { show('#result', false); buildGrid(); showHistory(); };
 $('#rNext').onclick = openShare;
-/* logo：點一下回首頁；長按 3 秒叫出工作人員加次數（客人看不到入口）
+/* logo：點一下回首頁；長按 2 秒叫出工作人員加次數（客人看不到入口）
    首頁整個上方主視覺（logo＋標題）都可以長按；圖片已關閉「儲存影像」選單 */
 let pressFired = false, lastTouch = 0, eatClicksUntil = 0;
 // 長按叫出面板後，放開手指產生的那一下「點擊」會落在面板的暗色背景上，要吃掉，不然面板會馬上關掉
@@ -673,7 +676,7 @@ function longPress(el) {
   const cancel = () => { clearTimeout(t); t = null; };
   const start = (x, y) => {
     cancel(); pressFired = false; xy = [x, y];
-    t = setTimeout(() => { t = null; pressFired = true; eatClicksUntil = Infinity; try { navigator.vibrate && navigator.vibrate(40); } catch (x) {} openStaff('home'); }, 3000);
+    t = setTimeout(() => { t = null; pressFired = true; eatClicksUntil = Infinity; try { navigator.vibrate && navigator.vibrate(40); } catch (x) {} openStaff('home'); }, 2000);
   };
   const move = (x, y) => { if (t && xy && Math.hypot(x - xy[0], y - xy[1]) > 12) cancel(); };
   el.addEventListener('touchstart', e => { lastTouch = Date.now(); const p = e.touches[0]; start(p.clientX, p.clientY); }, {passive:true});

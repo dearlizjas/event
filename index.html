@@ -78,7 +78,8 @@ body[data-step="pick"] #formPanel{display:none}
 .brand{display:block;text-align:center;font-family:var(--serif);color:var(--gold-l);cursor:pointer;padding:4px 10px;border-radius:12px;transition:opacity .2s}
 .brand:hover{opacity:.8}.brand:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px}
 .brand small{display:block;font-size:11px;letter-spacing:.42em;opacity:.9;padding-left:.42em}
-.brand b{display:block;font-size:22px;letter-spacing:.1em;font-weight:500;margin-top:2px}
+/* 英文 logo「DEAR LIZ」：用 logo 圖檔當遮罩，填香檳金 */
+.brand b{display:block;width:118px;height:14px;margin:6px auto 2px;background:linear-gradient(#FFEAD0,#EEC4A0);-webkit-mask:url(assets/dearliz-en.png) center/contain no-repeat;mask:url(assets/dearliz-en.png) center/contain no-repeat;font-size:0;color:transparent}
 .title{font-family:var(--serif);font-weight:700;font-size:44px;line-height:1.22;text-align:center;margin:22px 0 26px;letter-spacing:.06em;
   background:linear-gradient(180deg,#FFF1CF 10%,#E9C27A 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 6px rgba(60,0,10,.35))}
@@ -665,7 +666,7 @@ $('#loginForm').addEventListener('submit', async e => {
 $('#rAgain').onclick = () => { show('#result', false); buildGrid(); document.body.dataset.step = 'pick'; };
 $('#rHistory').onclick = () => { show('#result', false); buildGrid(); showHistory(); };
 $('#rNext').onclick = openShare;
-/* logo：點一下回首頁；長按 2 秒叫出工作人員加次數（客人看不到入口）
+/* logo：點一下回首頁；長按 1 秒叫出工作人員加次數（客人看不到入口）
    首頁整個上方主視覺（logo＋標題）都可以長按；圖片已關閉「儲存影像」選單 */
 let pressFired = false, lastTouch = 0, eatClicksUntil = 0;
 // 長按叫出面板後，放開手指產生的那一下「點擊」會落在面板的暗色背景上，要吃掉，不然面板會馬上關掉
@@ -676,7 +677,7 @@ function longPress(el) {
   const cancel = () => { clearTimeout(t); t = null; };
   const start = (x, y) => {
     cancel(); pressFired = false; xy = [x, y];
-    t = setTimeout(() => { t = null; pressFired = true; eatClicksUntil = Infinity; try { navigator.vibrate && navigator.vibrate(40); } catch (x) {} openStaff('home'); }, 2000);
+    t = setTimeout(() => { t = null; pressFired = true; eatClicksUntil = Infinity; try { navigator.vibrate && navigator.vibrate(40); } catch (x) {} openStaff('home'); }, 1000);
   };
   const move = (x, y) => { if (t && xy && Math.hypot(x - xy[0], y - xy[1]) > 12) cancel(); };
   el.addEventListener('touchstart', e => { lastTouch = Date.now(); const p = e.touches[0]; start(p.clientX, p.clientY); }, {passive:true});
